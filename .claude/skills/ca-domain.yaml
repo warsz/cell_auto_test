@@ -1,0 +1,80 @@
+name: ca-domain
+description: Cellular automaton domain knowledge — Wolfram rule encoding, project API, known rules, and experiment conventions for cell_auto_test
+version: 1.0.0
+created: 2026-06-19
+tags: [cellular-automata, wolfram, domain, ca]
+status: production-ready
+
+instructions: |
+  # Cellular Automaton Domain — cell_auto_test
+
+  ## Rule Encoding (Wolfram Convention)
+
+  An elementary CA rule maps every 3-cell binary neighbourhood to a 0 or 1 output.
+  There are 2³ = 8 possible patterns, numbered by their binary value (0–7).
+  A rule number (0–255) encodes the 8 outputs as its bits: bit i = output for pattern i.
+
+  Pattern index = (left << 2) | (center << 1) | right
+
+  Rule 30 (binary 00011110):
+  - pattern 0 (000) → 0
+  - pattern 1 (001) → 1
+  - pattern 2 (010) → 1
+  - pattern 3 (011) → 1
+  - pattern 4 (100) → 1
+  - pattern 5 (101) → 0
+  - pattern 6 (110) → 0
+  - pattern 7 (111) → 0
+
+  Ground truth: Rule 30, seed [0,0,0,1,0,0,0], generation 1 → [0,0,1,1,1,0,0]
+  (Verified in tests/test_ca.py::test_evolve_rule30_one_step_ground_truth)
+
+  ## Project API (ca.py)
+
+  Two public names — nothing else is part of the public contract:
+
+  Rule(number: int)
+    - Validates 0–255, raises ValueError outside that range
+    - Callable: rule(left, center, right) → int
+    - Precomputes 8-entry lookup table on init
+
+  evolve(cells: list[int], rule: Rule, steps: int) → list[list[int]]
+    - Pure function — no I/O, no global state, does not mutate input
+    - Boundary: wraps (cell 0's left neighbour is cell N-1)
+    - Returns exactly `steps` generations; seed (generation 0) not included
+    - steps=0 returns []
+
+  ## CLI (cli.py)
+
+  python3 cli.py [--rule N] [--width W] [--generations G] [--on CHAR] [--off CHAR]
+  Defaults: rule=30, width=79, generations=40, on=█, off=space
+
+  ## Known Rules Worth Exploring (from "A New Kind of Science")
+
+  | Rule | Character              | Chapter reference        |
+  |------|------------------------|--------------------------|
+  | 30   | Chaotic, aperiodic     | Ch. 2 — used for RNG     |
+  | 90   | Sierpiński triangle    | Ch. 3 — nested patterns  |
+  | 110  | Complex, Turing-complete | Ch. 11                 |
+  | 184  | Traffic flow model     | Ch. 5                    |
+  | 254  | Mostly alive           | Simple growth            |
+  | 0    | Instantly dies         | Trivial                  |
+
+  ## Development Conventions
+
+  Order is enforced by convention: spec → tests → implementation
+  - specs/plan_elementary_ca.md — domain plan, source of truth for behaviour
+  - tests/test_ca.py — tests derived from the spec, written before implementation
+  - ca.py — implementation that satisfies the tests
+
+  New behaviour follows the same order. Never implement without a failing test first.
+
+  ## Scope (YAGNI boundary)
+
+  Currently in scope: 1D elementary automata only (256 rules, terminal ASCII output).
+  Not yet in scope: 2D (Conway etc.), matplotlib visualisation, configuration files,
+  interactive notebooks. Add these only when the book leads there.
+
+metadata:
+  type: domain-skill
+  project: cell_auto_test
