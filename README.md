@@ -1,4 +1,4 @@
-# cell_auto_test
+# Cellular Automata Experiments
 
 This project implements a framework for experimenting with the topics discussed in Stephen Wolfram's *A New Kind of Science* (2002). It follows TDD, KISS, and YAGNI principles — new code is only introduced when a new chapter calls for it.
 
