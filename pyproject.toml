@@ -1,0 +1,9 @@
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[project]
+name = "cell-auto-test"
+requires-python = ">=3.11"
+
+[project.optional-dependencies]
+dev = ["pytest"]
